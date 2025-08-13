@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Favorite Quotes App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      background: white;
+      margin: auto;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+    }
+    input {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      background: #007BFF;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .quote-item {
+      background: #f9f9f9;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quote-text {
+      flex: 1;
+    }
+    .remove-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .remove-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📜 My Favorite Quotes</h2>
+    <input type="text" id="quoteInput" placeholder="Enter your quote here">
+    <input type="text" id="authorInput" placeholder="Enter the author's name">
+    <button id="addQuoteBtn">Add Quote</button>
+
+    <h3>Saved Quotes:</h3>
+    <div id="quotesList"></div>
+  </div>
+
+  <script>
+    const quoteInput = document.getElementById('quoteInput');
+    const authorInput = document.getElementById('authorInput');
+    const addQuoteBtn = document.getElementById('addQuoteBtn');
+    const quotesList = document.getElementById('quotesList');
+
+    // Load quotes when page loads
+    window.onload = displayQuotes;
+
+    // Add quote
+    addQuoteBtn.addEventListener('click', function() {
+      const quoteText = quoteInput.value.trim();
+      const authorText = authorInput.value.trim();
+
+      if (quoteText && authorText) {
+        const quoteObj = { quote: quoteText, author: authorText };
+        const uniqueKey = 'quote_' + Date.now();
+        localStorage.setItem(uniqueKey, JSON.stringify(quoteObj));
+
+        quoteInput.value = '';
+        authorInput.value = '';
+        displayQuotes();
+      } else {
+        alert('Please enter both a quote and the author.');
+      }
+    });
+
+    // Display quotes
+    function displayQuotes() {
+      quotesList.innerHTML = '';
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('quote_')) {
+          const quoteData = JSON.parse(localStorage.getItem(key));
+          
+          const quoteDiv = document.createElement('div');
+          quoteDiv.classList.add('quote-item');
+
+          const quoteTextDiv = document.createElement('div');
+          quoteTextDiv.classList.add('quote-text');
+          quoteTextDiv.innerHTML = `<strong>"${quoteData.quote}"</strong> — ${quoteData.author}`;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.textContent = 'Remove';
+          removeBtn.classList.add('remove-btn');
+          removeBtn.addEventListener('click', function() {
+            localStorage.removeItem(key);
+            displayQuotes();
+          });
+
+          quoteDiv.appendChild(quoteTextDiv);
+          quoteDiv.appendChild(removeBtn);
+          quotesList.appendChild(quoteDiv);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
